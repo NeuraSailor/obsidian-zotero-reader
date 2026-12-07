@@ -1,0 +1,10 @@
+{
+	"id": "zotero-reader",
+	"name": "Zotero Reader",
+	"version": "1.0.0",
+	"minAppVersion": "1.13.4",
+	"description": "在 Obsidian 中使用 Zotero 阅读器引擎阅读与批注 PDF/EPUB/HTML。",
+	"author": "NeuraSailor",
+	"authorUrl": "https://github.com/NeuraSailor",
+	"isDesktopOnly": false
+}

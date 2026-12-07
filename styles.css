@@ -1,0 +1,1260 @@
+/* Zotero Reader — plugin chrome + native annotation UI (AGPL-3.0).
+   The reader engine's own styles live inside the iframe. */
+
+/* ============================================================
+   Reader View
+   ============================================================ */
+
+.workspace-leaf-content[data-type="zotero-reader-view"] .view-content {
+    padding: 0;
+    overflow: hidden;
+}
+
+.zr-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: var(--size-4-4);
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* ============================================================
+   Modals: every modal carries .zr-modal
+   ============================================================ */
+
+.zr-modal .modal-header .modal-title {
+    font-size: var(--font-ui-medium);
+}
+
+/* ============================================================
+   Tag Edit Modal
+   ============================================================ */
+
+.zr-tag-edit-subtitle {
+    color: var(--text-muted);
+    font-size: var(--font-ui-small);
+    margin-bottom: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zr-tag-edit-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 32px;
+    padding: 6px;
+    margin-bottom: 10px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+    background-color: var(--background-secondary);
+}
+
+.zr-tag-edit-empty {
+    color: var(--text-faint);
+    font-size: var(--font-ui-small);
+    padding: 4px 2px;
+}
+
+.zr-tag-edit-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background-color: var(--tag-background);
+    border: var(--tag-border-width) solid var(--tag-border-color);
+    border-radius: var(--tag-radius);
+    color: var(--tag-color);
+    font-size: var(--font-ui-small);
+    padding: 2px 8px;
+}
+
+.zr-tag-edit-chip-remove {
+    display: flex;
+    cursor: pointer;
+    font-weight: bold;
+    line-height: 1;
+    opacity: 0.7;
+    transform: scale(0.8);
+}
+
+.zr-tag-edit-chip-remove:hover {
+    opacity: 0.9;
+    color: var(--text-error);
+}
+
+.zr-tag-edit-row {
+    margin-bottom: 8px;
+}
+
+.zr-tag-edit-input {
+    width: 100%;
+}
+
+/* Tag autocomplete suggestion items */
+.zr-tag-suggestion {
+    display: flex;
+    align-items: center;
+    font-size: var(--font-ui-small);
+}
+
+.zr-tag-suggestion-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ============================================================
+   Notification Styles
+   ============================================================ */
+
+.zr-notice-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.zr-notice-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1.5px; /* Visual alignment with text */
+}
+
+.zr-notice-message {
+    flex: 1;
+    word-break: break-word;
+}
+
+/* ============================================================
+   Native Markdown Annotations (reading mode)
+
+   The Zotero reader's annotation UI — reader toolbar, selection popup,
+   annotation popup, page overlay and annotations pane — restated from the
+   engine's stylesheet (reader/src/common/stylesheets, AGPL-3.0) with its
+   metrics intact. Colors go through the engine's own "follow Obsidian
+   theme" variable mapping, so the Markdown annotations match the PDF
+   reader's look. Class names carry a `zr-` prefix: Obsidian's `.tag`,
+   `.header`, `button` … rules must not leak in.
+   ============================================================ */
+
+/* ---------- Theme bridge (engine html.obsidian-theme:root[data-obsidian-theme]) ---------- */
+
+.zr-scope {
+    --zr-accent: var(--color-accent, var(--interactive-accent));
+    --zr-accent10: color-mix(in srgb, var(--color-accent, var(--interactive-accent)) 10%, transparent);
+    --zr-accent50: color-mix(in srgb, var(--color-accent, var(--interactive-accent)) 50%, transparent);
+    --zr-fill-primary: var(--text-normal);
+    --zr-fill-secondary: var(--text-muted);
+    --zr-fill-tertiary: var(--text-faint);
+    --zr-fill-quarternary: color-mix(in srgb, var(--text-normal) 10%, transparent);
+    --zr-fill-quinary: color-mix(in srgb, var(--text-normal) 5%, transparent);
+    --zr-fill-senary: color-mix(in srgb, var(--text-normal) 2%, transparent);
+    --zr-bg: var(--background-primary);
+    --zr-border: var(--background-modifier-border);
+    --zr-sidepane: var(--background-secondary);
+    --zr-toolbar-bg: var(--file-header-background, var(--background-secondary));
+    --zr-button: var(--background-primary);
+    --zr-note-font-size: 13px;
+    box-sizing: border-box;
+    color: var(--zr-fill-primary);
+    font-family: var(--font-interface);
+    font-size: 13px;
+}
+
+.theme-dark .zr-scope {
+    --zr-button: var(--background-modifier-form-field, var(--background-secondary));
+}
+
+.zr-scope *,
+.zr-scope *::before,
+.zr-scope *::after {
+    box-sizing: border-box;
+}
+
+.zr-scope button {
+    all: unset;
+    box-sizing: border-box;
+    color: inherit;
+    cursor: default;
+    display: block;
+    font: inherit;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.zr-scope button:not(:disabled) {
+    cursor: pointer;
+}
+
+.zr-scope svg {
+    display: block;
+    color: currentColor;
+}
+
+/* ---------- Reader toolbar (engine `.toolbar`) ---------- */
+
+/* The reading view is a grid with two rows (Obsidian lays it out as a
+   column): the toolbar on top, the annotations sidebar beside the scroller
+   beneath it (engine: toolbar on top, sidebar from its lower edge down, the
+   page shifted by the sidebar's width). It lives inside
+   `.markdown-reading-view`, so reading ↔ source mode shows and hides it on
+   its own. */
+.markdown-reading-view.zr-host {
+    --zr-sidebar-width: 240px;
+    --zr-toolbar-height: 41px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    position: relative;
+}
+
+.markdown-reading-view.zr-host > .zr-toolbar {
+    grid-column: 1 / -1;
+    height: var(--zr-toolbar-height);
+}
+
+.markdown-reading-view.zr-host > .markdown-preview-view {
+    grid-column: 2;
+    grid-row: 2;
+    height: auto;
+    min-height: 0;
+    min-width: 0;
+}
+
+.zr-toolbar {
+    align-items: center;
+    background: var(--zr-toolbar-bg);
+    border-bottom: 1px solid var(--zr-border);
+    cursor: default;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 4px 0 8px;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 6;
+}
+
+.zr-toolbar-start,
+.zr-toolbar-tools,
+.zr-toolbar-end {
+    align-items: center;
+    display: flex;
+    flex-shrink: 0;
+}
+
+.zr-toolbar-start,
+.zr-toolbar-tools {
+    gap: 4px;
+}
+
+.zr-toolbar-end {
+    gap: 9px;
+    justify-content: flex-end;
+    padding-right: 4px;
+}
+
+.zr-toolbar-divider {
+    background: var(--zr-fill-quinary);
+    border-radius: 0.5px;
+    height: 20px;
+    margin: 0 4px;
+    width: 1px;
+}
+
+/* The element resets above (`.zr-scope button`, specificity 0-1-1) beat
+   single-class rules: every rule that styles a button is written with
+   the scope in front of it (0-2-0). */
+.zr-scope .zr-toolbar-button {
+    align-items: center;
+    border-radius: 5px;
+    color: var(--zr-fill-secondary);
+    display: flex;
+    height: 28px;
+    justify-content: center;
+    width: 28px;
+}
+
+.zr-toolbar-button:hover {
+    background-color: var(--zr-fill-quinary);
+}
+
+.zr-toolbar-button.active {
+    background-color: var(--zr-fill-quarternary);
+}
+
+.zr-toolbar-button svg {
+    height: 20px;
+    width: 20px;
+}
+
+.zr-scope .zr-toolbar-dropdown-button {
+    gap: 4px;
+    width: 40px;
+}
+
+.zr-toolbar-dropdown-button > svg {
+    height: 20px;
+    width: 20px;
+}
+
+.zr-chevron {
+    display: flex;
+}
+
+.zr-chevron svg {
+    height: 8px;
+    width: 8px;
+}
+
+/* Armed tools change the pointer over the whole page (engine cursors). */
+.markdown-preview-view.zr-tool-note,
+.markdown-preview-view.zr-tool-note *,
+.markdown-preview-view.zr-tool-area,
+.markdown-preview-view.zr-tool-area * {
+    -webkit-user-select: none !important;
+    cursor: crosshair !important;
+    user-select: none !important;
+}
+
+/* ---------- Page overlay (engine annotation layer) ---------- */
+
+/* Coordinates are relative to the scroller's content origin (Obsidian's
+   search-highlight convention), so plain scrolling needs no re-layout.
+   The layer must not create a stacking context: the highlight rects blend
+   with the page text beneath them. */
+.zr-layer {
+    height: 0;
+    left: 0;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    width: 0;
+}
+
+.zr-layer.is-hidden {
+    display: none;
+}
+
+.zr-group {
+    height: 0;
+    left: 0;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    width: 0;
+}
+
+.zr-rect {
+    position: absolute;
+}
+
+/* Highlight: annotation color at 0.4, multiplied over the page (0.3
+   plus-lighter in dark mode). */
+.zr-hl {
+    background-color: var(--zr-color);
+    mix-blend-mode: multiply;
+    opacity: 0.4;
+}
+
+.theme-dark .zr-hl {
+    mix-blend-mode: plus-lighter;
+    opacity: 0.3;
+}
+
+/* Underline: a strip along the glyph box's bottom edge. */
+.zr-ul {
+    background-color: var(--zr-color);
+    mix-blend-mode: multiply;
+    opacity: 1;
+}
+
+.theme-dark .zr-ul {
+    mix-blend-mode: normal;
+    opacity: 0.9;
+}
+
+/* Hover tint (engine `_pushHover`). */
+.zr-hover-rect {
+    background-color: #46b1ff;
+    display: none;
+    mix-blend-mode: multiply;
+    opacity: 0.1;
+}
+
+.theme-dark .zr-hover-rect {
+    mix-blend-mode: lighten;
+    opacity: 0.5;
+}
+
+.zr-group.is-hover .zr-hover-rect {
+    display: block;
+}
+
+/* Note icon (engine 24-unit dog-ear note). */
+.zr-note {
+    -webkit-filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+    cursor: pointer;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+    height: 24px;
+    pointer-events: auto;
+    position: absolute;
+    width: 24px;
+}
+
+.zr-note svg {
+    height: 24px;
+    width: 24px;
+}
+
+.zr-group.is-hover .zr-note {
+    -webkit-filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)) brightness(1.08);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)) brightness(1.08);
+}
+
+/* Area: a 3px frame in the annotation color. */
+.zr-area {
+    border: 3px solid var(--zr-color);
+    cursor: pointer;
+    pointer-events: auto;
+    position: absolute;
+}
+
+.zr-group.is-hover .zr-area {
+    box-shadow: inset 0 0 0 9999px rgba(70, 177, 255, 0.1);
+}
+
+.theme-dark .zr-group.is-hover .zr-area {
+    box-shadow: inset 0 0 0 9999px rgba(70, 177, 255, 0.5);
+}
+
+/* A dragged mark is see-through: it sits under the pointer and must not
+   answer for the block beneath it when the drop is resolved. */
+.zr-note.is-dragging,
+.zr-area.is-dragging {
+    cursor: grabbing;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Comment indicator: a small note glyph at the first line's corner. */
+.zr-cicon {
+    height: 10px;
+    opacity: 0.5;
+    pointer-events: none;
+    position: absolute;
+    width: 10px;
+}
+
+.zr-cicon svg {
+    height: 10px;
+    width: 10px;
+}
+
+/* Selected annotation: dashed blue outline with cut corners (engine
+   `_pushSelectedOutlines`). */
+.zr-outline {
+    overflow: visible;
+    pointer-events: none;
+    position: absolute;
+}
+
+/* Live rectangle while the area tool draws (engine drag preview). */
+.zr-area-draft {
+    border: 2px dashed #aaaaaa;
+    pointer-events: none;
+    position: absolute;
+}
+
+/* Snapshot instant: the tool chrome must not be in the pixels. */
+body.zr-capturing .zr-layer,
+body.zr-capturing .zr-view-popup {
+    visibility: hidden !important;
+}
+
+/* ---------- View popup (engine `.view-popup`) + arrow ---------- */
+
+.zr-view-popup {
+    background: var(--zr-bg);
+    border-radius: 6px;
+    box-shadow: 0 0 3px 0 #0000008c, 0 8px 40px 0 #00000040, inset 0 0 3px 0 #ffffff1a;
+    display: flex;
+    flex-direction: column;
+    left: 0;
+    position: fixed;
+    top: 0;
+    z-index: var(--layer-popover, 30);
+}
+
+.zr-view-popup::after,
+.zr-view-popup::before {
+    border: 8px solid transparent;
+    content: "";
+    pointer-events: none;
+    position: absolute;
+}
+
+.zr-popup-bottom-center::after,
+.zr-popup-bottom-center::before {
+    border-top-width: 0;
+    left: 50%;
+    transform: translateX(-8px);
+}
+
+.zr-popup-bottom-center::before {
+    border-bottom-color: var(--zr-border);
+    top: -9px;
+}
+
+.zr-popup-bottom-center::after {
+    border-bottom-color: var(--zr-bg);
+    top: -8px;
+}
+
+.zr-popup-top-center::after,
+.zr-popup-top-center::before {
+    border-bottom-width: 0;
+    left: 50%;
+    transform: translateX(-8px);
+}
+
+.zr-popup-top-center::before {
+    border-top-color: var(--zr-border);
+    bottom: -9px;
+}
+
+.zr-popup-top-center::after {
+    border-top-color: var(--zr-bg);
+    bottom: -8px;
+}
+
+.zr-popup-left-center::after,
+.zr-popup-left-center::before {
+    border-right-width: 0;
+    top: 50%;
+    transform: translateY(-8px);
+}
+
+.zr-popup-left-center::before {
+    border-left-color: var(--zr-border);
+    right: -9px;
+}
+
+.zr-popup-left-center::after {
+    border-left-color: var(--zr-bg);
+    right: -8px;
+}
+
+.zr-popup-right-center::after,
+.zr-popup-right-center::before {
+    border-left-width: 0;
+    top: 50%;
+    transform: translateY(-8px);
+}
+
+.zr-popup-right-center::before {
+    border-right-color: var(--zr-border);
+    left: -9px;
+}
+
+.zr-popup-right-center::after {
+    border-right-color: var(--zr-bg);
+    left: -8px;
+}
+
+/* ---------- Selection popup (engine `.selection-popup`) ---------- */
+
+.zr-selection-popup {
+    gap: 8px;
+    max-width: 198px;
+    padding: 8px;
+}
+
+.zr-selection-popup .zr-colors {
+    align-items: center;
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+}
+
+.zr-selection-popup .zr-color-button {
+    height: 20px;
+    width: 20px;
+}
+
+.zr-selection-popup .zr-color-button svg {
+    height: 16px;
+    width: 16px;
+}
+
+.zr-tool-toggle {
+    background: var(--zr-fill-quinary);
+    border-radius: 6px;
+    box-shadow: inset 0 0 2px 0 rgba(0, 0, 0, 0.051), inset 0 0 4px 0 rgba(0, 0, 0, 0.051);
+    display: flex;
+    height: 22px;
+    padding: 1px;
+}
+
+.zr-tool-toggle .zr-highlight,
+.zr-tool-toggle .zr-underline {
+    align-items: center;
+    border: 0.5px solid transparent;
+    border-radius: 6px;
+    color: var(--zr-fill-secondary);
+    display: flex;
+    flex: 1;
+    height: 20px;
+    justify-content: center;
+}
+
+.zr-tool-toggle .zr-highlight.active,
+.zr-tool-toggle .zr-underline.active {
+    background: var(--zr-button);
+    border-color: var(--zr-fill-senary);
+    box-shadow: 0 0.5px 2.5px #0000004d, 0 0 0 0.5px #0000000d;
+}
+
+.zr-tool-toggle svg {
+    height: 16px;
+    width: 16px;
+}
+
+/* ---------- Annotation popup (engine `.annotation-popup`) ---------- */
+
+.zr-annotation-popup {
+    width: 240px;
+}
+
+/* ---------- Annotation card (engine `.preview`) — popup and sidebar ---------- */
+
+.zr-preview {
+    cursor: default;
+}
+
+.zr-header {
+    align-items: center;
+    border-bottom: 1px solid var(--zr-fill-quinary);
+    display: flex;
+    justify-content: space-between;
+    line-height: 0.75rem;
+    padding: 4px 8px;
+    user-select: none;
+    white-space: nowrap;
+    -webkit-user-select: none;
+}
+
+.zr-header .zr-end,
+.zr-header .zr-start {
+    align-items: center;
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.zr-header .zr-end {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+}
+
+.zr-header .zr-icon {
+    display: flex;
+    margin-inline-end: 5px;
+}
+
+.zr-header .zr-icon svg {
+    height: 16px;
+    width: 16px;
+}
+
+.zr-header .zr-page {
+    align-items: center;
+    display: flex;
+    font-weight: 590;
+    min-width: 0;
+    padding-right: 8px;
+}
+
+.zr-header .zr-page > div:first-child {
+    flex-shrink: 0;
+    margin-right: 0.3636em;
+}
+
+.zr-header .zr-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zr-header .zr-more {
+    align-items: center;
+    border-radius: 5px;
+    color: var(--zr-fill-secondary);
+    display: flex;
+    height: 20px;
+    justify-content: center;
+    width: 20px;
+}
+
+.zr-header .zr-more:hover {
+    background-color: var(--zr-fill-quinary);
+}
+
+.zr-header .zr-more svg {
+    height: 16px;
+    width: 16px;
+}
+
+.zr-comment {
+    border-bottom: 1px solid var(--zr-fill-quinary);
+}
+
+.zr-comment:last-child,
+.zr-text:last-child {
+    border-bottom: 0;
+}
+
+.zr-image {
+    display: flex;
+    justify-content: center;
+    padding: 6px 8px 2px;
+}
+
+.zr-image img {
+    border-radius: 4px;
+    width: 100%;
+}
+
+.theme-dark .zr-image img {
+    filter: brightness(0.8);
+}
+
+.zr-image-pending {
+    color: var(--zr-fill-tertiary);
+    font-size: 12px;
+    padding: 8px;
+}
+
+/* Quoted text behind a colored blockquote bar (engine `.preview .text`). */
+.zr-text {
+    color: var(--zr-fill-secondary);
+    position: relative;
+}
+
+.zr-text .zr-blockquote-border {
+    bottom: calc(var(--zr-note-font-size) * 0.41667);
+    left: 8px;
+    position: absolute;
+    top: calc(var(--zr-note-font-size) * 0.33333);
+    width: 2px;
+    z-index: 1;
+}
+
+.zr-text .zr-content {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    display: -webkit-box;
+    font-size: 0.8125rem;
+    line-height: 1.3333;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    padding: 3px 8px 3px 16px;
+    white-space: pre-wrap;
+}
+
+.zr-text .zr-content.is-expanded {
+    -webkit-line-clamp: unset;
+    display: block;
+    max-height: 21.33em;
+    overflow-y: auto;
+}
+
+/* Comment editor (engine `.editor .content`). */
+.zr-editor {
+    font-size: 0.75rem;
+    line-height: 1.3333;
+    position: relative;
+}
+
+textarea.zr-content {
+    background: transparent;
+    border: 0;
+    color: var(--zr-fill-primary);
+    cursor: text;
+    display: block;
+    font-family: inherit;
+    font-size: 0.75rem;
+    height: calc(var(--zr-note-font-size) + var(--zr-note-font-size) * 6 * 1.33333);
+    line-height: 1.3333;
+    max-height: 168px;
+    outline: 0;
+    overflow-y: auto;
+    padding: calc(var(--zr-note-font-size) * 0.25) 8px;
+    resize: none;
+    user-select: text;
+    -webkit-user-select: text;
+    width: 100%;
+    word-wrap: break-word;
+}
+
+textarea.zr-content:focus {
+    background: var(--zr-bg);
+}
+
+textarea.zr-content::placeholder {
+    color: #6d95e0;
+}
+
+textarea.zr-content:focus::placeholder {
+    color: #707070;
+}
+
+.zr-annotation textarea.zr-content {
+    height: 4.5em;
+    max-height: 10.67em;
+    min-height: 1.33em;
+}
+
+.zr-comment-text {
+    font-size: 0.75rem;
+    line-height: 1.3333;
+    overflow-wrap: break-word;
+    padding: 3px 8px;
+    white-space: pre-wrap;
+}
+
+/* Tags row (engine `.preview .tags`). */
+.zr-scope .zr-tags {
+    line-height: 1.37;
+    padding: 0.1875rem 8px 0.3125rem;
+    text-align: left;
+    width: 100%;
+    word-break: break-word;
+}
+
+.zr-tags .zr-tag::after {
+    color: var(--zr-fill-primary);
+    content: ", ";
+}
+
+.zr-tags .zr-tag:last-child::after {
+    content: none;
+}
+
+.zr-tags-placeholder {
+    color: #6d95e0;
+}
+
+.zr-annotation-popup .zr-tags-placeholder {
+    color: #707070;
+}
+
+.zr-tag-input {
+    background: transparent;
+    border: 0;
+    color: var(--zr-fill-primary);
+    display: inline-block;
+    font: inherit;
+    line-height: inherit;
+    outline: 0;
+    padding: 0;
+    user-select: text;
+    -webkit-user-select: text;
+    width: 100%;
+}
+
+/* ---------- Annotations sidebar (engine `#sidebarContainer`) ---------- */
+
+.zr-sidebar {
+    background-color: var(--zr-sidepane);
+    border-right: 1px solid var(--zr-border);
+    display: none;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    width: var(--zr-sidebar-width);
+}
+
+.zr-sidebar-open > .zr-sidebar {
+    display: flex;
+}
+
+.zr-sidebar-toolbar {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    height: 40px;
+    justify-content: space-between;
+    padding: 0 8px;
+}
+
+.zr-sidebar-toolbar .zr-start {
+    align-items: center;
+    display: flex;
+}
+
+/* Engine `.viewWrapper`: one pane per tab. */
+.zr-view-wrapper {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.zr-sidebar[data-view="outline"] .zr-view-annotations,
+.zr-sidebar:not([data-view="outline"]) .zr-view-outline {
+    display: none;
+}
+
+/* Engine `#outlineView` / `.outline-view`. */
+.zr-outline-view {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    padding: 4px 8px;
+}
+
+.zr-outline-view ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.zr-outline-view li {
+    list-style: none;
+    margin: 0;
+}
+
+.zr-outline-view .item {
+    align-items: center;
+    display: flex;
+    scroll-margin-block: 5px;
+}
+
+.zr-outline-view .item .title {
+    cursor: pointer;
+    display: block;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    padding: 0.21875rem;
+    user-select: none;
+    -webkit-user-select: none;
+    white-space: normal;
+}
+
+.zr-outline-view .item.active .title {
+    border-radius: 5px;
+    outline: 3px solid var(--zr-accent50);
+}
+
+.zr-outline-view .item.unmatched {
+    color: var(--zr-fill-secondary);
+}
+
+.zr-outline-view .item .toggle {
+    align-items: center;
+    color: var(--zr-fill-secondary);
+    display: flex;
+    flex-shrink: 0;
+    height: 1.25rem;
+    margin-inline: 3px;
+    width: 9px;
+}
+
+.zr-outline-view .item .toggle svg {
+    height: 8px;
+    width: 8px;
+}
+
+/* Engine: a folded branch turns its chevron a quarter (down → right). */
+.zr-outline-view .item.expandable:not(.expanded) .toggle {
+    transform: rotate(-90deg);
+}
+
+.zr-outline-view .children {
+    padding-inline-start: 16px;
+}
+
+/* Engine `.search-box`: a magnifier that unfolds into an input on focus. */
+.zr-search-box {
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: var(--zr-fill-primary);
+    display: flex;
+    margin-left: 8px;
+    padding: 3px;
+}
+
+.zr-search-box:not(.is-expanded) {
+    color: var(--zr-fill-secondary);
+}
+
+.zr-search-box:not(.is-expanded):hover {
+    background-color: var(--zr-fill-quinary);
+}
+
+.zr-search-box.is-expanded {
+    background-color: var(--zr-bg);
+    border-color: var(--zr-border);
+}
+
+.zr-search-box:focus-within {
+    border-color: transparent;
+    box-shadow: 0 0 0 3px var(--zr-accent50);
+}
+
+.zr-search-box .zr-btn {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    flex-shrink: 0;
+}
+
+.zr-search-box .zr-btn svg {
+    height: 16px;
+    width: 16px;
+}
+
+.zr-search-box .zr-clear {
+    display: none;
+}
+
+.zr-search-box.has-query .zr-clear {
+    display: flex;
+}
+
+.zr-scope .zr-search-box input {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--zr-fill-primary);
+    font: inherit;
+    height: auto;
+    line-height: normal;
+    margin: 0;
+    max-width: 0;
+    min-width: 0;
+    outline: none;
+    padding: 0;
+    transition: max-width 0.25s ease;
+    user-select: text;
+    -webkit-user-select: text;
+    width: 100%;
+}
+
+.zr-search-box.is-expanded input {
+    max-width: 130px;
+    padding-left: 4px;
+}
+
+/* Engine `.sidebar-resizer`: 7px of hit area centered on the sidebar's edge. */
+.zr-sidebar-resizer {
+    bottom: 0;
+    cursor: ew-resize;
+    display: none;
+    left: calc(var(--zr-sidebar-width) - 4px);
+    position: absolute;
+    top: var(--zr-toolbar-height);
+    width: 8px;
+    z-index: 7;
+}
+
+.zr-sidebar-open > .zr-sidebar-resizer {
+    display: block;
+}
+
+/* While dragging, the whole window is the handle (iframes, popups). */
+.zr-sidebar-resizer.is-resizing::after {
+    content: "";
+    inset: 0;
+    position: fixed;
+}
+
+.zr-sidebar-backdrop {
+    display: none;
+}
+
+/* A narrow view (engine `@media (max-width: 768px)`): the sidebar overlays
+   the text over a backdrop instead of squeezing it. */
+.zr-narrow.zr-sidebar-open > .zr-sidebar {
+    bottom: 0;
+    box-shadow: 2px 0 14px #00000059;
+    /* Out of the grid: the view itself is what it is placed against. */
+    grid-area: auto;
+    left: 0;
+    position: absolute;
+    top: var(--zr-toolbar-height);
+    width: min(85%, 320px);
+    z-index: 5;
+}
+
+.zr-narrow.zr-sidebar-open > .zr-sidebar-backdrop {
+    background: #00000040;
+    bottom: 0;
+    display: block;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: var(--zr-toolbar-height);
+    z-index: 4;
+}
+
+.zr-narrow > .zr-sidebar-resizer {
+    display: none;
+}
+
+.zr-annotations {
+    flex: 1 1 0;
+    overflow: auto;
+    padding: 3px 7px 0;
+}
+
+.zr-annotations > :last-child {
+    margin-bottom: 8px;
+}
+
+.zr-annotation {
+    background-color: var(--zr-bg);
+    border-radius: 5px;
+    cursor: pointer;
+    outline: 1px solid var(--zr-fill-quinary);
+    overflow: hidden;
+}
+
+.zr-annotation:active {
+    outline: 1px solid var(--zr-fill-tertiary);
+}
+
+.zr-annotation.is-selected {
+    background-color: var(--zr-accent10);
+    outline: 3px solid var(--zr-accent50);
+}
+
+.zr-annotation + .zr-annotation {
+    margin-top: 7px;
+}
+
+.zr-annotation.is-unlocated {
+    opacity: 0.55;
+}
+
+.zr-empty {
+    color: var(--zr-fill-secondary);
+    font-size: 13px;
+    padding: 16px 8px;
+    text-align: center;
+}
+
+/* Filter pane (engine `#annotationsView .selector`). */
+.zr-selector {
+    border-top: 1px solid var(--zr-border);
+    display: none;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 140px;
+    overflow: auto;
+    padding: 8px;
+}
+
+.zr-selector-colors,
+.zr-selector-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+.zr-scope .zr-selector-color {
+    border-radius: 3px;
+    display: flex;
+    height: 20px;
+    padding: 2px;
+    width: 20px;
+}
+
+.zr-selector-color svg {
+    height: 16px;
+    width: 16px;
+}
+
+.zr-selector-color:hover {
+    background-color: var(--zr-fill-quinary);
+}
+
+.zr-selector-color.is-selected {
+    background-color: var(--zr-fill-secondary);
+}
+
+.zr-selector-color.is-inactive svg {
+    opacity: 0.4;
+}
+
+.zr-scope .zr-selector-tag {
+    border-radius: 6px;
+    font-size: 12px;
+    overflow: hidden;
+    padding: 2px 6px;
+    text-overflow: ellipsis;
+    white-space: pre;
+}
+
+.zr-selector-tag:hover {
+    background-color: var(--zr-fill-quinary);
+}
+
+.zr-selector-tag.is-selected {
+    background-color: var(--zr-fill-secondary);
+    color: var(--zr-bg);
+}
+
+.zr-selector-tag.is-inactive {
+    opacity: 0.6;
+}
+
+/* ---------- Annotation menu: the color row ---------- */
+
+.zr-menu-colors {
+    cursor: default;
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    padding: 4px 8px;
+}
+
+.menu-item.zr-menu-colors:hover {
+    background-color: transparent;
+}
+
+.zr-menu-colors .zr-color-button {
+    height: 24px;
+    width: 24px;
+}
+
+.zr-menu-colors .zr-color-button svg {
+    height: 16px;
+    width: 16px;
+}
+
+.zr-menu-colors .zr-color-button.active {
+    background-color: var(--background-modifier-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zr-note,
+    .zr-area,
+    .zr-annotation {
+        transition: none;
+    }
+}

@@ -1,0 +1,97 @@
+/* Page chrome of the regression harness. Everything inside
+   `.app-container` is laid out by Obsidian's own stylesheet. */
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    padding-top: 32px;
+    box-sizing: border-box;
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.workspace {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.workspace-split {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+}
+
+.workspace-split.mod-root > .workspace-leaf {
+    overflow: hidden;
+}
+
+/* The harness's own controls: a bar on top, results bottom-left. */
+.harness-bar {
+    align-items: center;
+    background: #1f1f24;
+    color: #ddd;
+    display: flex;
+    font: 12px/1 system-ui, sans-serif;
+    gap: 8px;
+    height: 32px;
+    left: 0;
+    padding: 0 10px;
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 100;
+}
+
+.harness-button {
+    background: #33333a;
+    border: 0;
+    border-radius: 4px;
+    color: #eee;
+    cursor: pointer;
+    font: inherit;
+    padding: 4px 10px;
+}
+
+.harness-button:hover {
+    background: #44444d;
+}
+
+.harness-hint {
+    color: #888;
+}
+
+.harness-log {
+    background: rgba(20, 20, 24, 0.88);
+    bottom: 12px;
+    color: #9fe6a0;
+    font: 11px/1.5 ui-monospace, Consolas, monospace;
+    left: 12px;
+    margin: 0;
+    max-height: 45vh;
+    max-width: 46vw;
+    overflow: auto;
+    padding: 8px 10px;
+    pointer-events: none;
+    position: fixed;
+    white-space: pre-wrap;
+    z-index: 100;
+}
+
+.harness-log:empty {
+    display: none;
+}
+
+.harness-log.has-failure {
+    color: #ff9d9d;
+}

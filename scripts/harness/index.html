@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Markdown 批注 · 回归页</title>
+    <link rel="stylesheet" href="./obsidian-app.css">
+    <link rel="stylesheet" href="./vault.css">
+    <!-- Served from the plugin root: the stylesheet under test. -->
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="./harness.css">
+</head>
+<body>
+    <div class="harness-bar">
+        <button id="harness-run" class="harness-button">运行全部场景</button>
+        <button class="harness-demo harness-button" data-kind="popup">演示：批注弹窗</button>
+        <button class="harness-demo harness-button" data-kind="selection">演示：选区弹窗</button>
+        <button class="harness-demo harness-button" data-kind="menu">演示：颜色菜单</button>
+        <button class="harness-demo harness-button" data-kind="dark">演示：深色</button>
+        <span class="harness-hint">控制台：<code>await harness.run()</code></span>
+    </div>
+    <pre class="harness-log" id="harness-log"></pre>
+    <script src="./appearance.js"></script>
+    <script src="./bundle.js"></script>
+    <script>
+        (function () {
+            const log = document.getElementById("harness-log");
+            document.getElementById("harness-run").addEventListener("click", async () => {
+                log.textContent = "running…";
+                const results = await window.harness.run();
+                log.textContent = results
+                    .map((r) => `${r.ok ? "PASS" : "FAIL"}  ${r.name}${r.detail ? `\n      → ${r.detail}` : ""}`)
+                    .join("\n");
+                log.classList.toggle("has-failure", results.some((r) => !r.ok));
+            });
+            for (const button of document.querySelectorAll(".harness-demo")) {
+                button.addEventListener("click", () => {
+                    log.textContent = "";
+                    window.harness.demo(button.dataset.kind);
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

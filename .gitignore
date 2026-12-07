@@ -1,0 +1,16 @@
+# Generated regression-harness page (embeds this vault's styles at build time)
+scripts/harness/dist/
+
+# Runtime data of this plugin (contains this vault's reading positions)
+data.json
+
+# Dependencies
+node_modules/
+*.map
+
+# Local design notes, not part of the plugin
+docs/
+
+# OS noise
+.DS_Store
+Thumbs.db
