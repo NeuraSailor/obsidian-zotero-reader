@@ -92,8 +92,19 @@ npm run verify:i18n   # 中文文案检查
 npm run build:harness && npm run serve:harness   # 浏览器回归页（34 个场景）
 ```
 
-## 致谢与协议
+## 设计参考与致谢
 
-- 基于 [ZotFlow](https://github.com/duanxianpi/zotflow)（AGPL-3.0）提取改造，
-  内置的阅读器引擎来自 [Zotero](https://www.zotero.org/) reader
-- 本项目延续 [AGPL-3.0](LICENSE) 协议，修改版须同样开源
+- **[ZotFlow](https://github.com/duanxianpi/zotflow)**（AGPL-3.0）——
+  本插件的提取来源：PDF / EPUB / HTML 阅读器的引擎接入方式、`.zf.json` 批注存储
+  与文件管理都沿用它的设计，已有的 ZotFlow 批注文件可直接使用。
+- **[Zotero](https://www.zotero.org/) 官方阅读器引擎**（AGPL-3.0）——
+  批注体验的还原基准：工具栏、选中调色板、批注弹窗、侧栏卡片与评论/标签交互，
+  Markdown 端按引擎源码逐项重写，视觉与操作和 Zotero 保持一致。
+- **[Dynamic Outline](https://github.com/theopavlove/obsidian-dynamic-outline)**
+  （Obsidian 社区插件）——侧栏「大纲」页的交互参考：标题树随滚动高亮当前章节、
+  始终保持在可见范围内、点击标题直接跳转。
+
+## 许可证
+
+本项目延续 [AGPL-3.0](LICENSE) 协议（继承自 ZotFlow 与 Zotero Reader 引擎），
+修改版发布时须同样开源并提供源码。
